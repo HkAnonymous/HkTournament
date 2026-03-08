@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire Tournament Manager Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-orange: #ff6b35;
+            --neon-yellow: #f7c600;
+            --dark-bg: #0a0a0f;
+            --card-bg: rgba(20, 20, 30, 0.8);
+        }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        /* Animated Background */
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(255, 107, 53, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 107, 53, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        /* Neon Glow Effects */
+        .neon-border {
+            box-shadow: 0 0 10px rgba(255, 107, 53, 0.5), 
+                        inset 0 0 10px rgba(255, 107, 53, 0.1);
+            border: 1px solid rgba(255, 107, 53, 0.5);
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 10px rgba(255, 107, 53, 0.8),
+                         0 0 20px rgba(255, 107, 53, 0.4);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 107, 53, 0.3);
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff6b35;
+            border-radius: 4px;
+        }
+        
+        /* Animations */
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 107, 53, 0.8); }
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .animate-pulse-glow {
+            animation: pulse-glow 2s infinite;
+        }
+        
+        /* Glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Tournament Bracket Lines */
+        .bracket-line {
+            position: relative;
+        }
+        .bracket-line::after {
+            content: '';
+            position: absolute;
+            right: -20px;
+            top: 50%;
+            width: 20px;
+            height: 2px;
+            background: #ff6b35;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            .sidebar.open {
+                transform: translateX(0);
+            }
+        }
+        
+        /* Confetti Animation */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ff6b35;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen relative">
+    <!-- Animated Background -->
+    <div class="fixed inset-0 bg-grid pointer-events-none z-0"></div>
+    <div class="fixed inset-0 bg-gradient-to-b from-transparent via-transparent to-black pointer-events-none z-0"></div>
+    
+    <!-- Mobile Menu Button -->
+    <button id="mobileMenuBtn" class="fixed top-4 left-4 z-50 md:hidden bg-orange-600 p-3 rounded-lg shadow-lg">
+        <i class="fas fa-bars text-white"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar fixed left-0 top-0 h-full w-64 bg-black/90 border-r border-orange-500/30 z-40 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-8">
+                <i class="fas fa-fire text-4xl text-orange-500 animate-pulse"></i>
+                <div>
+                    <h1 class="font-orbitron text-2xl font-bold text-white neon-text">FF TOURNEY</h1>
+                    <p class="text-xs text-orange-400">PRO MANAGEMENT</p>
+                </div>
+            </div>
+            
+            <nav class="space-y-2">
+                <button onclick="showSection('dashboard')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg bg-orange-600/20 text-orange-400 border border-orange-500/30 hover:bg-orange-600/30 transition-all">
+                    <i class="fas fa-chart-line"></i>
+                    <span class="font-semibold">Dashboard</span>
+                </button>
+                <button onclick="showSection('tournaments')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-trophy"></i>
+                    <span class="font-semibold">Tournaments</span>
+                </button>
+                <button onclick="showSection('teams')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-users"></i>
+                    <span class="font-semibold">Teams</span>
+                </button>
+                <button onclick="showSection('matches')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-gamepad"></i>
+                    <span class="font-semibold">Live Matches</span>
+                </button>
+                <button onclick="showSection('brackets')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-sitemap"></i>
+                    <span class="font-semibold">Brackets</span>
+                </button>
+                <button onclick="showSection('leaderboard')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-medal"></i>
+                    <span class="font-semibold">Leaderboard</span>
+                </button>
+                <button onclick="showSection('settings')" class="nav-btn w-full flex items-center gap-3 p-4 rounded-lg hover:bg-white/5 text-gray-300 transition-all">
+                    <i class="fas fa-cog"></i>
+                    <span class="font-semibold">Settings</span>
+                </button>
+            </nav>
+            
+            <div class="mt-8 p-4 rounded-lg bg-gradient-to-r from-orange-600/20 to-yellow-600/20 border border-orange-500/30">
+                <h3 class="font-orbitron text-sm font-bold mb-2">Next Match</h3>
+                <div class="text-xs text-gray-300">
+                    <p class="font-semibold text-white">Squad Clash Finals</p>
+                    <p class="mt-1"><i class="far fa-clock mr-1"></i> Starts in 2h 15m</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="md:ml-64 min-h-screen p-4 md:p-8 relative z-10">
+        <!-- Header -->
+        <header class="flex justify-between items-center mb-8 glass rounded-2xl p-4 md:p-6">
+            <div>
+                <h2 id="pageTitle" class="font-orbitron text-3xl md:text-4xl font-bold text-white mb-1">Dashboard</h2>
+                <p class="text-gray-400">Welcome back, Tournament Organizer</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openModal('createTournament')" class="hidden md:flex items-center gap-2 bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white px-6 py-3 rounded-lg font-bold shadow-lg transform hover:scale-105 transition-all">
+                    <i class="fas fa-plus"></i>
+                    New Tournament
+                </button>
+                <div class="relative">
+                    <button class="p-3 rounded-full bg-white/5 hover:bg-white/10 transition-all relative">
+                        <i class="fas fa-bell text-xl text-orange-400"></i>
+                        <span class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 bg-white/5 rounded-full pl-1 pr-4 py-1">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="Admin" class="w-10 h-10 rounded-full border-2 border-orange-500">
+                    <span class="font-semibold hidden md:block">Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section-content animate-slide-in">
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass rounded-2xl p-6 card-hover neon-border">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Active Tournaments</p>
+                            <h3 class="text-4xl font-orbitron font-bold text-white mt-2" id="statActive">3</h3>
+                        </div>
+                        <div class="p-3 rounded-lg bg-orange-500/20 text-orange-400">
+                            <i class="fas fa-fire text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-green-400">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>+2 this week</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 card-hover neon-border">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Total Teams</p>
+                            <h3 class="text-4xl font-orbitron font-bold text-white mt-2" id="statTeams">48</h3>
+                        </div>
+                        <div class="p-3 rounded-lg bg-blue-500/20 text-blue-400">
+                            <i class="fas fa-users text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-green-400">
+                        <i class="fas fa-arrow-up mr-1"></i>
+                        <span>+12 registered</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 card-hover neon-border">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Matches Played</p>
+                            <h3 class="text-4xl font-orbitron font-bold text-white mt-2" id="statMatches">156</h3>
+                        </div>
+                        <div class="p-3 rounded-lg bg-purple-500/20 text-purple-400">
+                            <i class="fas fa-gamepad text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-gray-400">
+                        <span>Across all tournaments</span>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 card-hover neon-border">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-gray-400 text-sm font-semibold uppercase tracking-wider">Prize Pool</p>
+                            <h3 class="text-4xl font-orbitron font-bold text-white mt-2" id="statPrize">$25K</h3>
+                        </div>
+                        <div class="p-3 rounded-lg bg-yellow-500/20 text-yellow-400">
+                            <i class="fas fa-coins text-2xl"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-center text-sm text-yellow-400">
+                        <i class="fas fa-gem mr-1"></i>
+                        <span>+5K this month</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity & Live Matches -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="font-orbitron text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-clock-rotate-left text-orange-500"></i>
+                        Recent Activity
+                    </h3>
+                    <div class="space-y-4" id="activityList">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="font-orbitron text-xl font-bold mb-4 flex items-center gap-2">
+                        <i class="fas fa-broadcast-tower text-red-500 animate-pulse"></i>
+                        Live Matches
+                    </h3>
+                    <div id="liveMatches" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button onclick="openModal('createTournament')" class="glass rounded-xl p-6 text-center hover:bg-orange-600/20 transition-all group">
+                    <i class="fas fa-trophy text-3xl text-orange-400 mb-3 group-hover:scale-110 transition-transform"></i>
+                    <p class="font-semibold">Create Tournament</p>
+                </button>
+                <button onclick="showSection('teams'); openModal('addTeam')" class="glass rounded-xl p-6 text-center hover:bg-blue-600/20 transition-all group">
+                    <i class="fas fa-user-plus text-3xl text-blue-400 mb-3 group-hover:scale-110 transition-transform"></i>
+                    <p class="font-semibold">Add Team</p>
+                </button>
+                <button onclick="showSection('matches'); openModal('scheduleMatch')" class="glass rounded-xl p-6 text-center hover:bg-purple-600/20 transition-all group">
+                    <i class="fas fa-calendar-plus text-3xl text-purple-400 mb-3 group-hover:scale-110 transition-transform"></i>
+                    <p class="font-semibold">Schedule Match</p>
+                </button>
+                <button onclick="exportData()" class="glass rounded-xl p-6 text-center hover:bg-green-600/20 transition-all group">
+                    <i class="fas fa-file-export text-3xl text-green-400 mb-3 group-hover:scale-110 transition-transform"></i>
+                    <p class="font-semibold">Export Data</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Tournaments Section -->
+        <section id="tournaments" class="section-content hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex gap-4">
+                    <button onclick="filterTournaments('all')" class="filter-btn px-4 py-2 rounded-lg bg-orange-600 text-white font-semibold">All</button>
+                    <button onclick="filterTournaments('active')" class="filter-btn px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-semibold">Active</button>
+                    <button onclick="filterTournaments('upcoming')" class="filter-btn px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-semibold">Upcoming</button>
+                    <button onclick="filterTournaments('completed')" class="filter-btn px-4 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 font-semibold">Completed</button>
+                </div>
+                <button onclick="openModal('createTournament')" class="bg-orange-600 hover:bg-orange-500 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Create New
+                </button>
+            </div>
+            
+            <div id="tournamentsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- Teams Section -->
+        <section id="teams" class="section-content hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <div class="relative">
+                    <input type="text" id="teamSearch" placeholder="Search teams..." class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 pl-10 w-64 focus:outline-none focus:border-orange-500 text-white">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                </div>
+                <button onclick="openModal('addTeam')" class="bg-orange-600 hover:bg-orange-500 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2">
+                    <i class="fas fa-plus"></i> Register Team
+                </button>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-white/5 border-b border-white/10">
+                        <tr>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Rank</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Team</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Players</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Matches</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Wins</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Points</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teamsTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Matches Section -->
+        <section id="matches" class="section-content hidden animate-slide-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-orbitron text-2xl font-bold">Match Schedule</h3>
+                        <button onclick="openModal('scheduleMatch')" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm">
+                            <i class="fas fa-plus mr-2"></i>Schedule Match
+                        </button>
+                    </div>
+                    <div id="matchesList" class="space-y-4">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="glass rounded-2xl p-6 h-fit">
+                    <h3 class="font-orbitron text-xl font-bold mb-4 text-orange-400">Match Statistics</h3>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span class="text-gray-400">Total Matches</span>
+                            <span class="font-bold text-2xl" id="matchStatTotal">0</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span class="text-gray-400">Completed</span>
+                            <span class="font-bold text-2xl text-green-400" id="matchStatCompleted">0</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span class="text-gray-400">Upcoming</span>
+                            <span class="font-bold text-2xl text-blue-400" id="matchStatUpcoming">0</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span class="text-gray-400">Live Now</span>
+                            <span class="font-bold text-2xl text-red-500 animate-pulse" id="matchStatLive">0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 p-4 bg-gradient-to-r from-orange-600/20 to-transparent rounded-lg border-l-4 border-orange-500">
+                        <h4 class="font-bold mb-2">Quick Tip</h4>
+                        <p class="text-sm text-gray-300">Click on any live match to view real-time updates and player statistics.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Brackets Section -->
+        <section id="brackets" class="section-content hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <select id="bracketTournamentSelect" class="bg-white/5 border border-white/10 rounded-lg px-4 py-2 text-white focus:outline-none focus:border-orange-500">
+                    <option value="">Select Tournament</option>
+                </select>
+                <div class="flex gap-2">
+                    <button onclick="generateBracket()" class="bg-orange-600 hover:bg-orange-500 text-white px-4 py-2 rounded-lg font-bold text-sm">
+                        <i class="fas fa-magic mr-2"></i>Auto Generate
+                    </button>
+                    <button onclick="resetBracket()" class="bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 px-4 py-2 rounded-lg font-bold text-sm">
+                        <i class="fas fa-undo mr-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+            
+            <div id="bracketContainer" class="glass rounded-2xl p-8 overflow-x-auto">
+                <div class="min-w-max flex justify-center items-center h-96 text-gray-500">
+                    <div class="text-center">
+                        <i class="fas fa-sitemap text-6xl mb-4 opacity-30"></i>
+                        <p>Select a tournament to view brackets</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Leaderboard Section -->
+        <section id="leaderboard" class="section-content hidden animate-slide-in">
+            <div class="glass rounded-2xl p-8 mb-6">
+                <div class="text-center mb-8">
+                    <h3 class="font-orbitron text-3xl font-bold mb-2">Tournament Leaderboard</h3>
+                    <p class="text-gray-400">Top performing teams this season</p>
+                </div>
+                
+                <div class="flex justify-center items-end gap-4 mb-8 h-64">
+                    <!-- 2nd Place -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-20 h-32 bg-gradient-to-t from-gray-600 to-gray-400 rounded-t-lg flex items-center justify-center relative">
+                            <span class="font-orbitron text-3xl font-bold text-white">2</span>
+                            <i class="fas fa-medal absolute -top-3 text-2xl text-gray-300"></i>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <p class="font-bold text-sm" id="secondPlaceName">-</p>
+                            <p class="text-orange-400 text-xs" id="secondPlacePoints">0 pts</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 1st Place -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-24 h-40 bg-gradient-to-t from-orange-600 to-yellow-400 rounded-t-lg flex items-center justify-center relative animate-pulse-glow">
+                            <span class="font-orbitron text-4xl font-bold text-white">1</span>
+                            <i class="fas fa-crown absolute -top-4 text-3xl text-yellow-400"></i>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <p class="font-bold text-lg" id="firstPlaceName">-</p>
+                            <p class="text-orange-400" id="firstPlacePoints">0 pts</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 3rd Place -->
+                    <div class="flex flex-col items-center">
+                        <div class="w-20 h-28 bg-gradient-to-t from-orange-800 to-orange-600 rounded-t-lg flex items-center justify-center relative">
+                            <span class="font-orbitron text-3xl font-bold text-white">3</span>
+                            <i class="fas fa-medal absolute -top-3 text-2xl text-orange-400"></i>
+                        </div>
+                        <div class="mt-2 text-center">
+                            <p class="font-bold text-sm" id="thirdPlaceName">-</p>
+                            <p class="text-orange-400 text-xs" id="thirdPlacePoints">0 pts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass rounded-2xl overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-white/5 border-b border-white/10">
+                        <tr>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Rank</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Team</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Kills</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Wins</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Total Points</th>
+                            <th class="text-left p-4 font-orbitron text-orange-400">Trend</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="section-content hidden animate-slide-in">
+            <div class="max-w-2xl mx-auto glass rounded-2xl p-8">
+                <h3 class="font-orbitron text-2xl font-bold mb-6">Tournament Settings</h3>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Tournament Name</label>
+                        <input type="text" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" value="Free Fire Pro League Season 5">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-300">Point per Kill</label>
+                            <input type="number" id="settingsKillPoints" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" value="1">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-300">Winner Bonus</label>
+                            <input type="number" id="settingsWinPoints" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" value="10">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Tournament Format</label>
+                        <select class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                            <option>Battle Royale - Classic</option>
+                            <option>Battle Royale - Ranked</option>
+                            <option>Clash Squad - 4v4</option>
+                            <option>Clash Squad - 6v6</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                        <div>
+                            <p class="font-semibold">Auto-save Results</p>
+                            <p class="text-sm text-gray-400">Automatically save match results</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+                        </label>
+                    </div>
+                    
+                    <div class="flex items-center justify-between p-4 bg-white/5 rounded-lg">
+                        <div>
+                            <p class="font-semibold">Live Notifications</p>
+                            <p class="text-sm text-gray-400">Get notified when matches start</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-600"></div>
+                        </label>
+                    </div>
+                    
+                    <button onclick="saveSettings()" class="w-full bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white font-bold py-3 rounded-lg transition-all transform hover:scale-[1.02]">
+                        Save Settings
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <!-- Create Tournament Modal -->
+        <div id="createTournamentModal" class="modal-content glass rounded-2xl p-8 max-w-lg w-full hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-orbitron text-2xl font-bold text-orange-400">Create Tournament</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleCreateTournament(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Tournament Name</label>
+                    <input type="text" name="name" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" placeholder="e.g., Pro League Season 5">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Date</label>
+                        <input type="date" name="date" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Time</label>
+                        <input type="time" name="time" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Format</label>
+                    <select name="format" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                        <option value="br">Battle Royale</option>
+                        <option value="cs">Clash Squad</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Max Teams</label>
+                    <input type="number" name="maxTeams" min="2" max="100" value="48" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Prize Pool ($)</label>
+                    <input type="number" name="prize" min="0" value="5000" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white font-bold py-3 rounded-lg transition-all transform hover:scale-[1.02] mt-4">
+                    Create Tournament
+                </button>
+            </form>
+        </div>
+
+        <!-- Add Team Modal -->
+        <div id="addTeamModal" class="modal-content glass rounded-2xl p-8 max-w-lg w-full hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-orbitron text-2xl font-bold text-orange-400">Register Team</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddTeam(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Team Name</label>
+                    <input type="text" name="teamName" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" placeholder="e.g., Fatal Fury">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Team Tag</label>
+                    <input type="text" name="teamTag" required maxlength="4" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" placeholder="e.g., FF">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Captain Name</label>
+                    <input type="text" name="captain" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Contact Email</label>
+                    <input type="email" name="email" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Player IDs (4 players, comma separated)</label>
+                    <textarea name="players" required rows="3" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500" placeholder="123456789, 987654321, 456789123, 789123456"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white font-bold py-3 rounded-lg transition-all transform hover:scale-[1.02] mt-4">
+                    Register Team
+                </button>
+            </form>
+        </div>
+
+        <!-- Schedule Match Modal -->
+        <div id="scheduleMatchModal" class="modal-content glass rounded-2xl p-8 max-w-lg w-full hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-orbitron text-2xl font-bold text-orange-400">Schedule Match</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleScheduleMatch(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Tournament</label>
+                    <select name="tournament" id="matchTournamentSelect" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Team A</label>
+                        <select name="teamA" id="teamASelect" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Team B</label>
+                        <select name="teamB" id="teamBSelect" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Date</label>
+                        <input type="date" name="date" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-2 text-gray-300">Time</label>
+                        <input type="time" name="time" required class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Map</label>
+                    <select name="map" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                        <option value="bermuda">Bermuda</option>
+                        <option value="purga">Purgatory</option>
+                        <option value="kalahari">Kalahari</option>
+                        <option value="alpine">Alpine</option>
+                        <option value="nexterra">Nexterra</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white font-bold py-3 rounded-lg transition-all transform hover:scale-[1.02] mt-4">
+                    Schedule Match
+                </button>
+            </form>
+        </div>
+
+        <!-- Enter Results Modal -->
+        <div id="enterResultsModal" class="modal-content glass rounded-2xl p-8 max-w-lg w-full hidden animate-slide-in">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-orbitron text-2xl font-bold text-orange-400">Enter Match Results</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="handleEnterResults(event)" class="space-y-4">
+                <input type="hidden" name="matchId" id="resultMatchId">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="text-center p-4 bg-white/5 rounded-lg">
+                        <p class="text-sm text-gray-400 mb-2">Team A</p>
+                        <p class="font-bold text-lg" id="resultTeamA">-</p>
+                        <input type="number" name="scoreA" min="0" value="0" class="w-full mt-2 bg-white/10 border border-white/20 rounded px-3 py-2 text-center text-white text-2xl font-bold">
+                        <p class="text-xs text-gray-400 mt-2">Kills</p>
+                        <input type="number" name="killsA" min="0" value="0" class="w-full mt-1 bg-white/10 border border-white/20 rounded px-3 py-1 text-center text-white">
+                    </div>
+                    <div class="text-center p-4 bg-white/5 rounded-lg">
+                        <p class="text-sm text-gray-400 mb-2">Team B</p>
+                        <p class="font-bold text-lg" id="resultTeamB">-</p>
+                        <input type="number" name="scoreB" min="0" value="0" class="w-full mt-2 bg-white/10 border border-white/20 rounded px-3 py-2 text-center text-white text-2xl font-bold">
+                        <p class="text-xs text-gray-400 mt-2">Kills</p>
+                        <input type="number" name="killsB" min="0" value="0" class="w-full mt-1 bg-white/10 border border-white/20 rounded px-3 py-1 text-center text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-2 text-gray-300">Winner</label>
+                    <select name="winner" id="winnerSelect" class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:outline-none focus:border-orange-500">
+                        <option value="teamA">Team A</option>
+                        <option value="teamB">Team B</option>
+                        <option value="draw">Draw</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full bg-gradient-to-r from-orange-600 to-yellow-500 hover:from-orange-500 hover:to-yellow-400 text-white font-bold py-3 rounded-lg transition-all transform hover:scale-[1.02] mt-4">
+                    Save Results
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-white/10 backdrop-blur-md border border-orange-500/30 text-white px-6 py-4 rounded-lg shadow-2xl transform translate-y-20 opacity-0 transition-all duration-300 z-50 flex items-center gap-3">
+        <i class="fas fa-check-circle text-green-400 text-xl"></i>
+        <div>
+            <p class="font-bold" id="toastTitle">Success</p>
+            <p class="text-sm text-gray-300" id="toastMessage">Operation completed successfully</p>
+        </div>
+    </div>
+
+    <script>
+        // Data Store
+        let tournaments = [
+            {
+                id: 1,
+                name: "Pro League Season 5",
+                date: "2024-03-15",
+                time: "18:00",
+                format: "br",
+                maxTeams: 48,
+                prize: 10000,
+                status: "active",
+                teams: 32,
+                matches: 12
+            },
+            {
+                id: 2,
+                name: "Weekend Warriors Cup",
+                date: "2024-03-20",
+                time: "20:00",
+                format: "cs",
+                maxTeams: 16,
+                prize: 5000,
+                status: "upcoming",
+                teams: 8,
+                matches: 0
+            },
+            {
+                id: 3,
+                name: "Spring Championship",
+                date: "2024-02-28",
+                time: "19:00",
+                format: "br",
+                maxTeams: 64,
+                prize: 15000,
+                status: "completed",
+                teams: 64,
+                matches: 24
+            }
+        ];
+
+        let teams = [
+            { id: 1, name: "Fatal Fury", tag: "FF", captain: "Shadow", players: 4, matches: 12, wins: 8, points: 245, kills: 156, trend: "up" },
+            { id: 2, name: "Evil Geniuses", tag: "EG", captain: "Crusher", players: 4, matches: 12, wins: 6, points: 210, kills: 134, trend: "down" },
+            { id: 3, name: "Team Liquid", tag: "TL", captain: "Viper", players: 4, matches: 12, wins: 7, points: 228, kills: 142, trend: "up" },
+            { id: 4, name: "Cloud9", tag: "C9", captain: "Storm", players: 4, matches: 11, wins: 5, points: 195, kills: 128, trend: "same" },
+            { id: 5, name: "Fnatic", tag: "FNC", captain: "Rex", players: 4, matches: 12, wins: 4, points: 180, kills: 115, trend: "down" }
+        ];
+
+        let matches = [
+            { id: 1, tournament: "Pro League Season 5", teamA: "Fatal Fury", teamB: "Evil Geniuses", date: "2024-03-15", time: "18:00", map: "bermuda", status: "live", scoreA: 0, scoreB: 0 },
+            { id: 2, tournament: "Pro League Season 5", teamA: "Team Liquid", teamB: "Cloud9", date: "2024-03-15", time: "19:30", map: "purga", status: "upcoming", scoreA: 0, scoreB: 0 },
+            { id: 3, tournament: "Pro League Season 5", teamA: "Fnatic", teamB: "Fatal Fury", date: "2024-03-14", time: "18:00", map: "kalahari", status: "completed", scoreA: 12, scoreB: 18, winner: "Fatal Fury" }
+        ];
+
+        let activities = [
+            { type: "match", text: "Fatal Fury vs Evil Geniuses match started", time: "2 minutes ago", icon: "fa-play", color: "text-green-400" },
+            { type: "team", text: "New team 'Phoenix Rising' registered", time: "15 minutes ago", icon: "fa-user-plus", color: "text-blue-400" },
+            { type: "result", text: "Fnatic defeated Cloud9 in Match #12", time: "1 hour ago", icon: "fa-trophy", color: "text-yellow-400" },
+            { type: "tournament", text: "Weekend Warriors Cup scheduled", time: "3 hours ago", icon: "fa-calendar", color: "text-purple-400" }
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderDashboard();
+            renderTournaments();
+            renderTeams();
+            renderMatches();
+            renderLeaderboard();
+            renderActivity();
+            updateStats();
+            
+            // Mobile menu toggle
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('sidebar').classList.toggle('open');
+            });
+
+            // Search functionality
+            document.getElementById('teamSearch').addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filtered = teams.filter(t => t.name.toLowerCase().includes(searchTerm) || t.tag.toLowerCase().includes(searchTerm));
+                renderTeamsTable(filtered);
+            });
+        });
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section-content').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Update title
+            const titles = {
+                dashboard: 'Dashboard',
+                tournaments: 'Tournaments',
+                teams: 'Teams',
+                matches: 'Matches',
+                brackets: 'Brackets',
+                leaderboard: 'Leaderboard',
+                settings: 'Settings'
+            };
+            document.getElementById('pageTitle').textContent = titles[sectionId];
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-orange-600/20', 'text-orange-400', 'border', 'border-orange-500/30');
+                btn.classList.add('text-gray-300');
+            });
+            
+            event.target.closest('.nav-btn').classList.add('bg-orange-600/20', 'text-orange-400', 'border', 'border-orange-500/30');
+            event.target.closest('.nav-btn').classList.remove('text-gray-300');
+            
+            // Close mobile menu
+            document.getElementById('sidebar').classList.remove('open');
+            
+            // Refresh data
+            if (sectionId === 'leaderboard') renderLeaderboard();
+            if (sectionId === 'matches') renderMatches();
+        }
+
+        // Modal Functions
+        function openModal(type) {
+            document.getElementById('modalOverlay').classList.remove('hidden');
+            document.querySelectorAll('.modal-content').forEach(modal => modal.classList.add('hidden'));
+            
+            if (type === 'createTournament') {
+                document.getElementById('createTournamentModal').classList.remove('hidden');
+            } else if (type === 'addTeam') {
+                document.getElementById('addTeamModal').classList.remove('hidden');
+            } else if (type === 'scheduleMatch') {
+                populateMatchSelects();
+                document.getElementById('scheduleMatchModal').classList.remove('hidden');
+            } else if (type === 'enterResults') {
+                document.getElementById('enterResultsModal').classList.remove('hidden');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.add('hidden');
+            document.querySelectorAll('.modal-content').forEach(modal => modal.classList.add('hidden'));
+        }
+
+        // Form Handlers
+        function handleCreateTournament(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newTournament = {
+                id: tournaments.length + 1,
+                name: formData.get('name'),
+                date: formData.get('date'),
+                time: formData.get('time'),
+                format: formData.get('format'),
+                maxTeams: parseInt(formData.get('maxTeams')),
+                prize: parseInt(formData.get('prize')),
+                status: 'upcoming',
+                teams: 0,
+                matches: 0
+            };
+            
+            tournaments.push(newTournament);
+            renderTournaments();
+            updateStats();
+            closeModal();
+            showToast('Success', 'Tournament created successfully!');
+            e.target.reset();
+        }
+
+        function handleAddTeam(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newTeam = {
+                id: teams.length + 1,
+                name: formData.get('teamName'),
+                tag: formData.get('teamTag'),
+                captain: formData.get('captain'),
+                players: formData.get('players').split(',').length,
+                matches: 0,
+                wins: 0,
+                points: 0,
+                kills: 0,
+                trend: 'same'
+            };
+            
+            teams.push(newTeam);
+            renderTeams();
+            updateStats();
+            closeModal();
+            showToast('Success', 'Team registered successfully!');
+            e.target.reset();
+            
+            // Add activity
+            activities.unshift({
+                type: 'team',
+                text: `New team '${newTeam.name}' registered`,
+                time: 'Just now',
+                icon: 'fa-user-plus',
+                color: 'text-blue-400'
+            });
+            renderActivity();
+        }
+
+        function handleScheduleMatch(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const newMatch = {
+                id: matches.length + 1,
+                tournament: formData.get('tournament'),
+                teamA: formData.get('teamA'),
+                teamB: formData.get('teamB'),
+                date: formData.get('date'),
+                time: formData.get('time'),
+                map: formData.get('map'),
+                status: 'upcoming',
+                scoreA: 0,
+                scoreB: 0
+            };
+            
+            matches.push(newMatch);
+            renderMatches();
+            closeModal();
+            showToast('Success', 'Match scheduled successfully!');
+            e.target.reset();
+        }
+
+        function handleEnterResults(e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const matchId = parseInt(formData.get('matchId'));
+            const match = matches.find(m => m.id === matchId);
+            
+            if (match) {
+                match.scoreA = parseInt(formData.get('scoreA'));
+                match.scoreB = parseInt(formData.get('scoreB'));
+                match.status = 'completed';
+                match.winner = formData.get('winner') === 'teamA' ? match.teamA : 
+                              formData.get('winner') === 'teamB' ? match.teamB : 'Draw';
+                
+                // Update team stats
+                updateTeamStats(match);
+                
+                renderMatches();
+                renderLeaderboard();
+                updateStats();
+                closeModal();
+                showToast('Success', 'Results saved successfully!');
+                createConfetti();
+            }
+        }
+
+        // Render Functions
+        function renderDashboard() {
+            renderActivity();
+            renderLiveMatches();
+        }
+
+        function renderActivity() {
+            const container = document.getElementById('activityList');
+            container.innerHTML = activities.slice(0, 5).map(activity => `
+                <div class="flex items-start gap-3 p-3 rounded-lg bg-white/5 hover:bg-white/10 transition-all">
+                    <div class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+                        <i class="fas ${activity.icon} ${activity.color}"></i>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-sm font-semibold">${activity.text}</p>
+                        <p class="text-xs text-gray-400">${activity.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderLiveMatches() {
+            const container = document.getElementById('liveMatches');
+            const liveMatches = matches.filter(m => m.status === 'live');
+            
+            if (liveMatches.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-broadcast-tower text-4xl mb-2 opacity-30"></i>
+                        <p>No live matches currently</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = liveMatches.map(match => `
+                <div class="p-4 rounded-lg bg-gradient-to-r from-red-600/20 to-orange-600/20 border border-red-500/30 animate-pulse-glow cursor-pointer" onclick="viewMatchDetails(${match.id})">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-bold text-red-400 flex items-center gap-1">
+                            <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+                            LIVE NOW
+                        </span>
+                        <span class="text-xs text-gray-400">${match.map.toUpperCase()}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <div class="text-center">
+                            <p class="font-bold text-lg">${match.teamA}</p>
+                            <p class="text-2xl font-orbitron font-bold text-orange-400">${match.scoreA}</p>
+                        </div>
+                        <div class="text-gray-500 font-bold">VS</div>
+                        <div class="text-center">
+                            <p class="font-bold text-lg">${match.teamB}</p>
+                            <p class="text-2xl font-orbitron font-bold text-orange-400">${match.scoreB}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTournaments() {
+            const container = document.getElementById('tournamentsGrid');
+            container.innerHTML = tournaments.map(t => `
+                <div class="glass rounded-2xl overflow-hidden card-hover neon-border">
+                    <div class="h-32 bg-gradient-to-br from-orange-600/30 to-purple-600/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-30"></div>
+                        <div class="absolute top-4 right-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(t.status)} bg-white/10 backdrop-blur-sm border border-white/20">
+                                ${t.status.toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="font-orbitron text-xl font-bold text-white">${t.name}</h3>
+                            <p class="text-sm text-gray-300">${t.format === 'br' ? 'Battle Royale' : 'Clash Squad'}</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center p-2 bg-white/5 rounded-lg">
+                                <p class="text-xs text-gray-400">Teams</p>
+                                <p class="font-bold text-lg">${t.teams}/${t.maxTeams}</p>
+                            </div>
+                            <div class="text-center p-2 bg-white/5 rounded-lg">
+                                <p class="text-xs text-gray-400">Prize Pool</p>
+                                <p class="font-bold text-lg text-yellow-400">$${t.prize.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-sm text-gray-400 mb-4">
+                            <span><i class="far fa-calendar mr-1"></i> ${t.date}</span>
+                            <span><i class="far fa-clock mr-1"></i> ${t.time}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="viewTournament(${t.id})" class="flex-1 bg-orange-600/20 hover:bg-orange-600/40 text-orange-400 border border-orange-500/30 py-2 rounded-lg font-semibold text-sm transition-all">
+                                Manage
+                            </button>
+                            <button onclick="deleteTournament(${t.id})" class="px-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 rounded-lg transition-all">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update bracket select
+            const select = document.getElementById('bracketTournamentSelect');
+            select.innerHTML = '<option value="">Select Tournament</option>' + 
+                tournaments.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+        }
+
+        function renderTeams() {
+            renderTeamsTable(teams);
+        }
+
+        function renderTeamsTable(teamData) {
+            const tbody = document.getElementById('teamsTableBody');
+            tbody.innerHTML = teamData.map((team, index) => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-all">
+                    <td class="p-4 font-orbitron font-bold text-orange-400">#${index + 1}</td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-yellow-500 flex items-center justify-center font-bold text-black">
+                                ${team.tag}
+                            </div>
+                            <div>
+                                <p class="font-bold">${team.name}</p>
+                                <p class="text-xs text-gray-400">Capt: ${team.captain}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="p-4">${team.players}</td>
+                    <td class="p-4">${team.matches}</td>
+                    <td class="p-4 text-green-400">${team.wins}</td>
+                    <td class="p-4 font-bold text-orange-400">${team.points}</td>
+                    <td class="p-4">
+                        <button onclick="editTeam(${team.id})" class="text-blue-400 hover:text-blue-300 mr-3">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteTeam(${team.id})" class="text-red-400 hover:text-red-300">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMatches() {
+            const container = document.getElementById('matchesList');
+            const sortedMatches = [...matches].sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+            
+            container.innerHTML = sortedMatches.map(match => `
+                <div class="glass rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 hover:bg-white/5 transition-all">
+                    <div class="flex items-center gap-4 flex-1">
+                        <div class="text-center min-w-[80px]">
+                            <p class="text-xs text-gray-400">${match.date}</p>
+                            <p class="font-bold text-orange-400">${match.time}</p>
+                        </div>
+                        <div class="h-8 w-px bg-white/10"></div>
+                        <div class="flex-1">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold ${match.winner === match.teamA ? 'text-green-400' : ''}">${match.teamA}</span>
+                                <span class="font-orbitron text-xl font-bold mx-4">${match.scoreA}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold ${match.winner === match.teamB ? 'text-green-400' : ''}">${match.teamB}</span>
+                                <span class="font-orbitron text-xl font-bold mx-4">${match.scoreB}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="px-3 py-1 rounded-full text-xs font-bold ${getMatchStatusColor(match.status)}">
+                            ${match.status.toUpperCase()}
+                        </span>
+                        <span class="text-xs text-gray-400 flex items-center gap-1">
+                            <i class="fas fa-map-marker-alt"></i>
+                            ${match.map}
+                        </span>
+                        ${match.status === 'upcoming' ? `
+                            <button onclick="startMatch(${match.id})" class="bg-green-600/20 hover:bg-green-600/40 text-green-400 border border-green-500/30 px-3 py-1 rounded text-sm">
+                                Start
+                            </button>
+                        ` : match.status === 'live' ? `
+                            <button onclick="enterResults(${match.id})" class="bg-orange-600/20 hover:bg-orange-600/40 text-orange-400 border border-orange-500/30 px-3 py-1 rounded text-sm">
+                                End Match
+                            </button>
+                        ` : `
+                            <button onclick="viewMatchDetails(${match.id})" class="bg-white/5 hover:bg-white/10 px-3 py-1 rounded text-sm">
+                                Details
+                            </button>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+            
+            // Update stats
+            document.getElementById('matchStatTotal').textContent = matches.length;
+            document.getElementById('matchStatCompleted').textContent = matches.filter(m => m.status === 'completed').length;
+            document.getElementById('matchStatUpcoming').textContent = matches.filter(m => m.status === 'upcoming').length;
+            document.getElementById('matchStatLive').textContent = matches.filter(m => m.status === 'live').length;
+        }
+
+        function renderLeaderboard() {
+            const sortedTeams = [...teams].sort((a, b) => b.points - a.points);
+            
+            // Update podium
+            if (sortedTeams[0]) {
+                document.getElementById('firstPlaceName').textContent = sortedTeams[0].name;
+                document.getElementById('firstPlacePoints').textContent = sortedTeams[0].points + ' pts';
+            }
+            if (sortedTeams[1]) {
+                document.getElementById('secondPlaceName').textContent = sortedTeams[1].name;
+                document.getElementById('secondPlacePoints').textContent = sortedTeams[1].points + ' pts';
+            }
+            if (sortedTeams[2]) {
+                document.getElementById('thirdPlaceName').textContent = sortedTeams[2].name;
+                document.getElementById('thirdPlacePoints').textContent = sortedTeams[2].points + ' pts';
+            }
+            
+            // Update table
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = sortedTeams.map((team, index) => `
+                <tr class="border-b border-white/5 hover:bg-white/5 transition-all ${index < 3 ? 'bg-gradient-to-r from-orange-600/10 to-transparent' : ''}">
+                    <td class="p-4 font-orbitron font-bold ${index === 0 ? 'text-yellow-400' : index === 1 ? 'text-gray-300' : index === 2 ? 'text-orange-400' : 'text-gray-500'}">
+                        #${index + 1}
+                    </td>
+                    <td class="p-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-bold text-xs">
+                                ${team.tag}
+                            </div>
+                            <span class="font-bold">${team.name}</span>
+                        </div>
+                    </td>
+                    <td class="p-4 text-gray-300">${team.kills}</td>
+                    <td class="p-4 text-green-400">${team.wins}</td>
+                    <td class="p-4 font-bold text-orange-400 text-lg">${team.points}</td>
+                    <td class="p-4">
+                        <i class="fas fa-arrow-${team.trend} ${team.trend === 'up' ? 'text-green-400' : team.trend === 'down' ? 'text-red-400' : 'text-gray-400'}"></i>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Helper Functions
+        function getStatusColor(status) {
+            const colors = {
+                active: 'text-green-400 border-green-500/30 bg-green-500/10',
+                upcoming: 'text-blue-400 border-blue-500/30 bg-blue-500/10',
+                completed: 'text-gray-400 border-gray-500/30 bg-gray-500/10'
+            };
+            return colors[status] || colors.upcoming;
+        }
+
+        function getMatchStatusColor(status) {
+            const colors = {
+                live: 'text-red-400 border border-red-500/30 bg-red-500/10 animate-pulse',
+                upcoming: 'text-blue-400 border border-blue-500/30 bg-blue-500/10',
+                completed: 'text-green-400 border border-green-500/30 bg-green-500/10'
+            };
+            return colors[status] || colors.upcoming;
+        }
+
+        function updateStats() {
+            document.getElementById('statActive').textContent = tournaments.filter(t => t.status === 'active').length;
+            document.getElementById('statTeams').textContent = teams.length;
+            document.getElementById('statMatches').textContent = matches.length;
+            document.getElementById('statPrize').textContent = '$' + (tournaments.reduce((acc, t) => acc + t.prize, 0) / 1000).toFixed(0) + 'K';
+        }
+
+        function updateTeamStats(match) {
+            const teamA = teams.find(t => t.name === match.teamA);
+            const teamB = teams.find(t => t.name === match.teamB);
+            
+            if (teamA) {
+                teamA.matches++;
+                if (match.winner === teamA.name) {
+                    teamA.wins++;
+                    teamA.points += 10 + parseInt(document.getElementById('settingsKillPoints').value || 1) * (match.scoreA || 0);
+                }
+                teamA.kills += match.scoreA || 0;
+            }
+            
+            if (teamB) {
+                teamB.matches++;
+                if (match.winner === teamB.name) {
+                    teamB.wins++;
+                    teamB.points += 10 + parseInt(document.getElementById('settingsKillPoints').value || 1) * (match.scoreB || 0);
+                }
+                teamB.kills += match.scoreB || 0;
+            }
+        }
+
+        function populateMatchSelects() {
+            const tournamentSelect = document.getElementById('matchTournamentSelect');
+            tournamentSelect.innerHTML = tournaments.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            
+            const teamASelect = document.getElementById('teamASelect');
+            const teamBSelect = document.getElementById('teamBSelect');
+            const teamOptions = teams.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+            
+            teamASelect.innerHTML = teamOptions;
+            teamBSelect.innerHTML = teamOptions;
+        }
+
+        function filterTournaments(filter) {
+            // Update button styles
+            event.target.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('bg-orange-600', 'text-white');
+                btn.classList.add('bg-white/5', 'text-gray-300');
+            });
+            event.target.classList.remove('bg-white/5', 'text-gray-300');
+            event.target.classList.add('bg-orange-600', 'text-white');
+            
+            // Filter logic
+            const filtered = filter === 'all' ? tournaments : tournaments.filter(t => t.status === filter);
+            
+            const container = document.getElementById('tournamentsGrid');
+            container.innerHTML = filtered.map(t => `
+                <div class="glass rounded-2xl overflow-hidden card-hover neon-border">
+                    <div class="h-32 bg-gradient-to-br from-orange-600/30 to-purple-600/30 relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-30"></div>
+                        <div class="absolute top-4 right-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(t.status)} bg-white/10 backdrop-blur-sm border border-white/20">
+                                ${t.status.toUpperCase()}
+                            </span>
+                        </div>
+                        <div class="absolute bottom-4 left-4">
+                            <h3 class="font-orbitron text-xl font-bold text-white">${t.name}</h3>
+                            <p class="text-sm text-gray-300">${t.format === 'br' ? 'Battle Royale' : 'Clash Squad'}</p>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center p-2 bg-white/5 rounded-lg">
+                                <p class="text-xs text-gray-400">Teams</p>
+                                <p class="font-bold text-lg">${t.teams}/${t.maxTeams}</p>
+                            </div>
+                            <div class="text-center p-2 bg-white/5 rounded-lg">
+                                <p class="text-xs text-gray-400">Prize Pool</p>
+                                <p class="font-bold text-lg text-yellow-400">$${t.prize.toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-sm text-gray-400 mb-4">
+                            <span><i class="far fa-calendar mr-1"></i> ${t.date}</span>
+                            <span><i class="far fa-clock mr-1"></i> ${t.time}</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="viewTournament(${t.id})" class="flex-1 bg-orange-600/20 hover:bg-orange-600/40 text-orange-400 border border-orange-500/30 py-2 rounded-lg font-semibold text-sm transition-all">
+                                Manage
+                            </button>
+                            <button onclick="deleteTournament(${t.id})" class="px-3 bg-red-600/20 hover:bg-red-600/40 text-red-400 border border-red-500/30 rounded-lg transition-all">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Action Functions
+        function startMatch(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (match) {
+                match.status = 'live';
+                renderMatches();
+                renderLiveMatches();
+                showToast('Match Started', `${match.teamA} vs ${match.teamB} is now live!`);
+            }
+        }
+
+        function enterResults(matchId) {
+            const match = matches.find(m => m.id === matchId);
+            if (match) {
+                document.getElementById('resultMatchId').value = matchId;
+                document.getElementById('resultTeamA').textContent = match.teamA;
+                document.getElementById('resultTeamB').textContent = match.teamB;
+                openModal('enterResults');
+            }
+        }
+
+        function viewMatchDetails(matchId) {
+            showToast('Info', 'Match details view coming soon!');
+        }
+
+        function viewTournament(id) {
+            showToast('Info', 'Tournament management view coming soon!');
+        }
+
+        function deleteTournament(id) {
+            if (confirm('Are you sure you want to delete this tournament?')) {
+                tournaments = tournaments.filter(t => t.id !== id);
+                renderTournaments();
+                updateStats();
+                showToast('Deleted', 'Tournament removed successfully');
+            }
+        }
+
+        function editTeam(id) {
+            showToast('Info', 'Team editing coming soon!');
+        }
+
+        function deleteTeam(id) {
+            if (confirm('Are you sure you want to delete this team?')) {
+                teams = teams.filter(t => t.id !== id);
+                renderTeams();
+                updateStats();
+                showToast('Deleted', 'Team removed successfully');
+            }
+        }
+
+        function generateBracket() {
+            const tournamentId = document.getElementById('bracketTournamentSelect').value;
+            if (!tournamentId) {
+                showToast('Error', 'Please select a tournament first');
+                return;
+            }
+            
+            const container = document.getElementById('bracketContainer');
+            container.innerHTML = `
+                <div class="flex justify-center items-center gap-8 min-w-max">
+                    <div class="space-y-4">
+                        <div class="w-48 p-4 bg-white/5 rounded-lg border border-orange-500/30">
+                            <p class="font-bold text-sm">Fatal Fury</p>
+                            <p class="text-xs text-gray-400">vs</p>
+                            <p class="font-bold text-sm">Evil Geniuses</p>
+                        </div>
+                        <div class="w-48 p-4 bg-white/5 rounded-lg border border-orange-500/30">
+                            <p class="font-bold text-sm">Team Liquid</p>
+                            <p class="text-xs text-gray-400">vs</p>
+                            <p class="font-bold text-sm">Cloud9</p>
+                        </div>
+                    </div>
+                    <div class="text-orange-500 text-2xl">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="w-48 p-4 bg-gradient-to-r from-orange-600/20 to-yellow-600/20 rounded-lg border border-orange-500/50">
+                            <p class="font-bold">Final Match</p>
+                            <p class="text-xs text-gray-400 mt-1">TBD vs TBD</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showToast('Success', 'Bracket generated successfully!');
+        }
+
+        function resetBracket() {
+            document.getElementById('bracketContainer').innerHTML = `
+                <div class="min-w-max flex justify-center items-center h-96 text-gray-500">
+                    <div class="text-center">
+                        <i class="fas fa-sitemap text-6xl mb-4 opacity-30"></i>
+                        <p>Select a tournament to view brackets</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function saveSettings() {
+            showToast('Success', 'Settings saved successfully!');
+        }
+
+        function exportData() {
+            const data = {
+                tournaments,
+                teams,
+                matches,
+                exportDate: new Date().toISOString()
+            };
+            const dataStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `free-fire-tournament-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            showToast('Export Complete', 'Data downloaded successfully!');
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                confetti.style.backgroundColor = ['#ff6b35', '#f7c600', '#ff0000', '#00ff00'][Math.floor(Math.random() * 4)];
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('modalOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
+    </script>
+</body>
+</html>
